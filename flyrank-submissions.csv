@@ -1,0 +1,3 @@
+﻿ID,Name,Email,Message,IP Address,Country,City,Created At,Email Status
+d3a15688-9b24-49b2-b2eb-466f79bca08b,Ahmed Resend Final,customer@example.com,Testing final email flow,::1,,,2026-08-12T15:42:16.908Z,SUCCESS
+b39f3e1c-05fe-4269-8099-33e4e0fdcc4e,Ahmed Final Test,mohamed241sayed@gmail.com,Testing the complete FlyRank flow,::1,,,2026-08-12T15:40:27.182Z,FAILED

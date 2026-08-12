@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FlyRank Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f7fb;
+            color: #111827;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 30px;
+        }
+
+        .header p {
+            margin: 8px 0 0;
+            color: #6b7280;
+        }
+
+        button {
+            border: 0;
+            border-radius: 8px;
+            padding: 11px 18px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .refresh {
+            background: #111827;
+            color: white;
+        }
+
+        .export {
+            background: #2563eb;
+            color: white;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .card-title {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .card-value {
+            font-size: 30px;
+            font-weight: 700;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            font-size: 19px;
+        }
+
+        .email-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .email-row:last-child {
+            border-bottom: 0;
+        }
+
+        .success {
+            color: #16a34a;
+            font-weight: 700;
+        }
+
+        .failed {
+            color: #dc2626;
+            font-weight: 700;
+        }
+
+        .pending {
+            color: #d97706;
+            font-weight: 700;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 13px 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        th {
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .status {
+            font-weight: 700;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #6b7280;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>FlyRank Dashboard</h1>
+            <p>Widget submissions and email statistics</p>
+        </div>
+
+        <div>
+            <button class="refresh" onclick="loadDashboard()">
+                Refresh
+            </button>
+
+            <button class="export" onclick="exportCSV()">
+                Export CSV
+            </button>
+        </div>
+    </div>
+
+    <div id="error" class="error"></div>
+
+    <!-- Statistics -->
+    <div class="cards">
+
+        <div class="card">
+            <div class="card-title">Widgets</div>
+            <div id="widgets" class="card-value">-</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Total Submissions</div>
+            <div id="submissions" class="card-value">-</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Today</div>
+            <div id="today" class="card-value">-</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Last 7 Days</div>
+            <div id="last7" class="card-value">-</div>
+        </div>
+
+    </div>
+
+    <div class="content">
+
+        <!-- Emails -->
+        <div class="panel">
+
+            <h2>Email Statistics</h2>
+
+            <div class="email-row">
+                <span>Total</span>
+                <strong id="emailTotal">-</strong>
+            </div>
+
+            <div class="email-row">
+                <span>Success</span>
+                <strong id="emailSuccess" class="success">-</strong>
+            </div>
+
+            <div class="email-row">
+                <span>Failed</span>
+                <strong id="emailFailed" class="failed">-</strong>
+            </div>
+
+            <div class="email-row">
+                <span>Pending</span>
+                <strong id="emailPending" class="pending">-</strong>
+            </div>
+
+        </div>
+
+        <!-- Recent Submissions -->
+        <div class="panel">
+
+            <h2>Recent Submissions</h2>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Message</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="submissionsTable">
+                        <tr>
+                            <td colspan="5" class="loading">
+                                Loading...
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const API_BASE_URL = "http://localhost:3000";
+
+/*
+ * ضع الـ token هنا.
+ *
+ * لو الـ token موجود بالفعل في localStorage باسم token
+ * هنستخدمه تلقائياً.
+ */
+let token = localStorage.getItem("token");
+
+
+/* ==========================================
+   Load Dashboard
+========================================== */
+
+async function loadDashboard() {
+
+    const errorBox = document.getElementById("error");
+
+    errorBox.style.display = "none";
+
+    if (!token) {
+
+        errorBox.textContent =
+            "Authentication token is missing. Add your token to localStorage.";
+
+        errorBox.style.display = "block";
+
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE_URL}/api/dashboard`,
+            {
+                method: "GET",
+
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+
+            throw new Error(
+                result.message || "Failed to load dashboard"
+            );
+        }
+
+        renderDashboard(result.data);
+
+    } catch (error) {
+
+        console.error("Dashboard error:", error);
+
+        errorBox.textContent = error.message;
+
+        errorBox.style.display = "block";
+    }
+}
+
+
+/* ==========================================
+   Render Dashboard
+========================================== */
+
+function renderDashboard(data) {
+
+    document.getElementById("widgets").textContent =
+        data.stats.widgets;
+
+    document.getElementById("submissions").textContent =
+        data.stats.submissions;
+
+    document.getElementById("today").textContent =
+        data.stats.todaySubmissions;
+
+    document.getElementById("last7").textContent =
+        data.stats.last7DaysSubmissions;
+
+
+    document.getElementById("emailTotal").textContent =
+        data.emails.total;
+
+    document.getElementById("emailSuccess").textContent =
+        data.emails.success;
+
+    document.getElementById("emailFailed").textContent =
+        data.emails.failed;
+
+    document.getElementById("emailPending").textContent =
+        data.emails.pending;
+
+
+    renderSubmissions(data.recentSubmissions);
+}
+
+
+/* ==========================================
+   Render Submissions
+========================================== */
+
+function renderSubmissions(submissions) {
+
+    const table =
+        document.getElementById("submissionsTable");
+
+    table.innerHTML = "";
+
+    if (!submissions || submissions.length === 0) {
+
+        table.innerHTML = `
+            <tr>
+                <td colspan="5" class="loading">
+                    No submissions found.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+
+    submissions.forEach(submission => {
+
+        const data = submission.data || {};
+
+        const event =
+            submission.events &&
+            submission.events.length
+                ? submission.events[0]
+                : null;
+
+        const status =
+            event?.status || "PENDING";
+
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${escapeHTML(data.name || "-")}</td>
+
+            <td>${escapeHTML(data.email || "-")}</td>
+
+            <td>${escapeHTML(data.message || "-")}</td>
+
+            <td class="status ${getStatusClass(status)}">
+                ${escapeHTML(status)}
+            </td>
+
+            <td>
+                ${formatDate(submission.createdAt)}
+            </td>
+        `;
+
+        table.appendChild(row);
+
+    });
+}
+
+
+/* ==========================================
+   Export CSV
+========================================== */
+
+async function exportCSV() {
+
+    if (!token) {
+
+        alert("Authentication token is missing.");
+
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE_URL}/api/widgets/a80dc8d3-9ad2-4bb8-8d1a-aed57941a344/submissions/export`,
+            {
+                method: "GET",
+
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            }
+        );
+
+        if (!response.ok) {
+
+            throw new Error(
+                "CSV export failed."
+            );
+        }
+
+        const blob = await response.blob();
+
+        const url = window.URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+
+        link.download = "flyrank-submissions.csv";
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        window.URL.revokeObjectURL(url);
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(error.message);
+    }
+}
+
+
+/* ==========================================
+   Helpers
+========================================== */
+
+function getStatusClass(status) {
+
+    status = String(status).toUpperCase();
+
+    if (status === "SUCCESS") {
+        return "success";
+    }
+
+    if (status === "FAILED") {
+        return "failed";
+    }
+
+    return "pending";
+}
+
+
+function formatDate(date) {
+
+    if (!date) {
+        return "-";
+    }
+
+    return new Date(date).toLocaleString();
+}
+
+
+function escapeHTML(value) {
+
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+
+/* ==========================================
+   Start
+========================================== */
+
+loadDashboard();
+
+</script>
+
+</body>
+</html>
