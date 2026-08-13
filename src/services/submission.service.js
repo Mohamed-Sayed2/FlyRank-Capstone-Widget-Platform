@@ -88,6 +88,15 @@ async function getWidgetSubmissions(
     widgetId: widget.id,
   };
 
+  if (status !== "ALL") {
+    where.events = {
+      some: {
+        type: "EMAIL",
+        status,
+      },
+    };
+  }
+
   /**
    * Search inside common submission fields.
    */
@@ -143,30 +152,9 @@ async function getWidgetSubmissions(
       }),
     ]);
 
-  let filteredSubmissions =
-    submissions;
-
-  /**
-   * Filter by email event status.
-   */
-  if (status !== "ALL") {
-    filteredSubmissions =
-      submissions.filter((submission) => {
-        const emailEvent =
-          submission.events.find(
-            (event) =>
-              event.type === "EMAIL"
-          );
-
-        return (
-          emailEvent?.status === status
-        );
-      });
-  }
-
   return {
     widget,
-    submissions: filteredSubmissions,
+    submissions,
 
     filters: {
       search: safeSearch,
@@ -278,6 +266,15 @@ async function exportWidgetSubmissions(
     widgetId: widget.id,
   };
 
+  if (status !== "ALL") {
+    where.events = {
+      some: {
+        type: "EMAIL",
+        status,
+      },
+    };
+  }
+
   /**
    * Search.
    */
@@ -328,27 +325,6 @@ async function exportWidgetSubmissions(
     });
 
   /**
-   * Filter by email status.
-   */
-  let filteredSubmissions =
-    submissions;
-
-  if (status !== "ALL") {
-    filteredSubmissions =
-      submissions.filter((submission) => {
-        const emailEvent =
-          submission.events.find(
-            (event) =>
-              event.type === "EMAIL"
-          );
-
-        return (
-          emailEvent?.status === status
-        );
-      });
-  }
-
-  /**
    * ----------------------------------------
    * Build Dynamic Columns
    * ----------------------------------------
@@ -379,7 +355,7 @@ async function exportWidgetSubmissions(
    * Add any extra fields found
    * inside submission.data.
    */
-  for (const submission of filteredSubmissions) {
+  for (const submission of submissions) {
     const data = submission.data;
 
     if (
@@ -459,7 +435,7 @@ async function exportWidgetSubmissions(
    */
 
   const rows =
-    filteredSubmissions.map(
+    submissions.map(
       (submission) => {
         const data =
           submission.data || {};

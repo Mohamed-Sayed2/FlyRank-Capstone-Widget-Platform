@@ -93,10 +93,45 @@ async function deleteWidget(req, res, next) {
   }
 }
 
+async function getWidgetEmbed(req, res, next) {
+  try {
+    const widget = await widgetService.getWidgetById(
+      req.user.id,
+      req.params.id
+    );
+
+    if (!widget) {
+      return res.status(404).json({
+        success: false,
+        message: "Widget not found",
+      });
+    }
+
+    const baseUrl =
+      (process.env.WIDGET_BASE_URL || `${req.protocol}://${req.get("host")}`).replace(/\/$/, "");
+
+    const snippet = `<script src="${baseUrl}/widget.js?id=${encodeURIComponent(
+      widget.publicId
+    )}"></script>`;
+
+    return res.json({
+      success: true,
+      data: {
+        widgetId: widget.id,
+        publicId: widget.publicId,
+        snippet,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   createWidget,
   getWidgets,
   getWidget,
   updateWidget,
   deleteWidget,
+  getWidgetEmbed,
 };

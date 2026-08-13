@@ -84,10 +84,13 @@ async function processSubmissionEvent(eventId) {
 
     console.error(
       `[Submission Event] ${event.type} failed:`,
-      error
+      error.message
     );
 
-    return failedEvent;
+    const processingError = new Error(error.message);
+    processingError.statusCode = 502;
+    processingError.eventId = failedEvent.id;
+    throw processingError;
   }
 }
 

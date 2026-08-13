@@ -1,20 +1,34 @@
 const { Resend } = require("resend");
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+function getResendClient() {
+  const apiKey = process.env.RESEND_API_KEY;
+
+  if (!apiKey) {
+    throw new Error("RESEND_API_KEY is not configured");
+  }
+
+  return new Resend(apiKey);
+}
+
+function getSenderAddress() {
+  const fromEmail =
+    process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
+  const fromName =
+    process.env.RESEND_FROM_NAME || "FlyRank";
+
+  return `${fromName} <${fromEmail}>`;
+}
 
 async function sendSubmissionConfirmation({
   recipient,
   widgetTitle,
   submissionData,
 }) {
-  if (!process.env.RESEND_API_KEY) {
-    throw new Error("RESEND_API_KEY is not configured");
+  if (!recipient) {
+    throw new Error("Widget owner email is not configured");
   }
 
-  // Resend test mode:
-  // Without a verified domain, emails can only be sent
-  // to the email address associated with the Resend account.
-  const testRecipient = "mohamed241sayed@gmail.com";
+  const resend = getResendClient();
 
   const fieldsHtml = Object.entries(submissionData || {})
     .map(
@@ -95,8 +109,8 @@ async function sendSubmissionConfirmation({
   `;
 
   const result = await resend.emails.send({
-    from: "onboarding@resend.dev",
-    to: testRecipient,
+    from: getSenderAddress(),
+    to: recipient,
     subject: `New submission - ${
       widgetTitle || "FlyRank Widget"
     }`,

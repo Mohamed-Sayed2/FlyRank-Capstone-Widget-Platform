@@ -1,4 +1,4 @@
-require("dotenv").config();
+require("dotenv").config({ override: true });
 
 const requiredEnv = ["DATABASE_URL", "JWT_SECRET"];
 
@@ -12,4 +12,7 @@ module.exports = {
   port: Number(process.env.PORT) || 3000,
   databaseUrl: process.env.DATABASE_URL,
   jwtSecret: process.env.JWT_SECRET,
+  widgetBaseUrl:
+    process.env.WIDGET_BASE_URL ||
+    `http://localhost:${Number(process.env.PORT) || 3000}`,
 };

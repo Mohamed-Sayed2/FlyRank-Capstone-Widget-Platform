@@ -1,6 +1,12 @@
-node_modules
-# Keep environment variables out of version control
+node_modules/
+
+# Environment files / secrets
 .env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
 
 /src/generated/prisma
 
@@ -8,3 +14,7 @@ node_modules
 .agents/
 .claude/
 .windsurf/
+
+# Local build/test artifacts
+coverage/
+.DS_Store

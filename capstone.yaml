@@ -1,0 +1,20 @@
+run: npm run dev
+seed: npm run seed
+test: npm test -- --runInBand
+base_url: http://localhost:3000
+endpoints:
+  - POST /api/auth/register
+  - POST /api/auth/login
+  - POST /api/widgets
+  - GET /api/widgets
+  - GET /api/widgets/:id
+  - PUT /api/widgets/:id
+  - DELETE /api/widgets/:id
+  - GET /api/widgets/:id/embed
+  - GET /api/public/widgets/:publicId/config
+  - OPTIONS /api/public/submissions
+  - POST /api/public/submissions
+  - GET /api/dashboard
+  - GET /api/widgets/:widgetId/submissions
+  - GET /api/widgets/:widgetId/submissions/:submissionId
+  - GET /api/widgets/:widgetId/submissions/export

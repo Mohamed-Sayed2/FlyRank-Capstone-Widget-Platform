@@ -55,6 +55,11 @@ router.get(
 // ==========================================
 
 router.get(
+  "/:id/embed",
+  widgetController.getWidgetEmbed
+);
+
+router.get(
   "/:id",
   widgetController.getWidget
 );
