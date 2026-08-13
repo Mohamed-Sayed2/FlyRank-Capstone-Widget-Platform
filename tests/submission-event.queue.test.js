@@ -1,43 +1,69 @@
+const prisma = require("../src/config/prisma");
+
+jest.mock("../src/config/prisma", () => ({
+  submissionEvent: {
+    update: jest.fn(),
+  },
+}));
+
 jest.mock("../src/services/submission-event.service", () => ({
   processSubmissionEvent: jest.fn(),
 }));
 
-jest.mock("../src/config/prisma", () => ({
-  submissionEvent: {
-    update: jest.fn().mockResolvedValue({}),
-  },
-}));
+const {
+  processSubmissionEvent,
+} = require("../src/services/submission-event.service");
 
-const { processSubmissionEvent } = require("../src/services/submission-event.service");
-const { submissionEvent } = require("../src/config/prisma");
-const { enqueueSubmissionEvent } = require("../src/services/submission-event.queue");
+const {
+  enqueueSubmissionEvent,
+} = require("../src/services/submission-event.queue");
 
-describe("submission event background worker", () => {
+describe("Submission Event Queue", () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  test("processes queued side effects outside the request path", async () => {
-    processSubmissionEvent.mockResolvedValue({ status: "SUCCESS" });
+  test("should process a submission event successfully", async () => {
+    processSubmissionEvent.mockResolvedValueOnce({
+      status: "SUCCESS",
+    });
 
-    enqueueSubmissionEvent("event-123");
+    enqueueSubmissionEvent("event-success");
+
     await new Promise((resolve) => setImmediate(resolve));
 
-    expect(processSubmissionEvent).toHaveBeenCalledWith("event-123");
+    expect(processSubmissionEvent).toHaveBeenCalledWith(
+      "event-success"
+    );
   });
 
-  test("retries a failed job and resets it to pending", async () => {
+  test("should retry failed submission events", async () => {
     processSubmissionEvent
       .mockRejectedValueOnce(new Error("temporary failure"))
-      .mockResolvedValueOnce({ status: "SUCCESS" });
+      .mockResolvedValueOnce({
+        status: "SUCCESS",
+      });
 
     enqueueSubmissionEvent("event-retry");
-    await new Promise((resolve) => setTimeout(resolve, 400));
 
-    expect(submissionEvent.update).toHaveBeenCalledWith({
-      where: { id: "event-retry" },
-      data: { status: "PENDING", error: null },
-    });
+    await new Promise((resolve) => setImmediate(resolve));
+
+    await new Promise((resolve) => setTimeout(resolve, 350));
+
+    await new Promise((resolve) => setImmediate(resolve));
+
     expect(processSubmissionEvent).toHaveBeenCalledTimes(2);
+
+    expect(prisma.submissionEvent.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          id: "event-retry",
+        },
+        data: {
+          status: "PENDING",
+          error: null,
+        },
+      })
+    );
   });
 });

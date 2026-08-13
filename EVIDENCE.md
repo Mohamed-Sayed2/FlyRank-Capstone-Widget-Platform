@@ -603,11 +603,13 @@ Probe 5 — Side Effect Failure
 
 Expected:
 
-Email/Webhook failure
+Email or Webhook failure
     ↓
 Submission still succeeds
     ↓
 Submission remains stored
+    ↓
+Failed side-effect event is recorded
 
 Automated coverage:
 

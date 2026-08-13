@@ -155,6 +155,6 @@ Dashboard response includes counts, seven-day timeline, per-widget statistics, g
 ## Honest limitations
 
 - The background worker is intentionally lightweight and in-process for the capstone. It is not a durable distributed queue.
-- Webhook and notification side effects are not implemented; email is the demonstrated side effect.
+- Webhook delivery is implemented as an optional background side effect when `WEBHOOK_URL` is configured. Failed webhook delivery is recorded as a failed event and does not fail the stored submission. Internal notifications remain out of scope.
 - The customer site is intentionally a local second-origin demo, not a hosted production site.
 - Geo providers are mocked in automated tests; real providers are intended for manual development/demo use.

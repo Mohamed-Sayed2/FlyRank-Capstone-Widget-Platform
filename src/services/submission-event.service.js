@@ -3,6 +3,9 @@ const prisma = require("../config/prisma");
 const {
   sendSubmissionConfirmation,
 } = require("./email.service");
+const {
+  sendSubmissionWebhook,
+} = require("./webhook.service");
 
 async function processSubmissionEvent(eventId) {
   const event = await prisma.submissionEvent.findUnique({
@@ -57,7 +60,10 @@ async function processSubmissionEvent(eventId) {
     }
 
     if (event.type === "WEBHOOK") {
-      // Reserved for future webhook processing.
+      await sendSubmissionWebhook({
+        submission: event.submission,
+        widget: event.submission.widget,
+      });
     }
 
     const updatedEvent = await prisma.submissionEvent.update({

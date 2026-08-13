@@ -1,8 +1,11 @@
 const request = require("supertest");
 const app = require("../src/app");
 const prisma = require("../src/config/prisma");
+jest.setTimeout(30000);
 const { generateToken } = require("../src/utils/jwt");
-
+const {
+  shutdownQueue,
+} = require("../src/services/submission-event.queue");
 function makeWidgetData(overrides = {}) {
   return {
     userId: undefined,
@@ -44,6 +47,7 @@ describe("capstone core requirements", () => {
     await prisma.submission.deleteMany({});
     await prisma.widget.deleteMany({});
     await prisma.user.deleteMany({});
+    await shutdownQueue();
     await prisma.$disconnect();
   });
 

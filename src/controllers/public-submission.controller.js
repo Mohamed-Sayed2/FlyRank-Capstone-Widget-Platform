@@ -124,7 +124,21 @@ async function createSubmission(req, res, next) {
           },
         });
 
-        return { submission, event };
+        let webhookEvent = null;
+
+        // Webhook is an optional secondary side effect.
+        // It is persisted atomically with the submission when configured.
+        if (process.env.WEBHOOK_URL) {
+          webhookEvent = await tx.submissionEvent.create({
+            data: {
+              submissionId: submission.id,
+              type: "WEBHOOK",
+              status: "PENDING",
+            },
+          });
+        }
+
+        return { submission, event, webhookEvent };
       });
     } catch (error) {
       if (error && error.code === "P2002" && idempotencyKey) {
@@ -158,6 +172,10 @@ async function createSubmission(req, res, next) {
     // Secondary side effects are queued after the main DB transaction.
     // They must never block the successful submission response.
     enqueueSubmissionEvent(result.event.id);
+
+    if (result.webhookEvent) {
+      enqueueSubmissionEvent(result.webhookEvent.id);
+    }
 
     return res.status(201).json({
       success: true,
