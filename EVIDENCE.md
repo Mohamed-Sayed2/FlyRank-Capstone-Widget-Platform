@@ -637,24 +637,29 @@ PASS
 
 21. Final Verification
 
-Current automated verification:
+Automated tests:
+25/25 tests passed
 
-4 / 4 test suites passed
-21 / 21 tests passed
+Seed:
+npm run seed
+Status: PASS — Seed complete.
 
-Before final submission, perform these manual checks:
+Dashboard:
+GET /api/dashboard
+Status: PASS — success: true
+Demo widget returned successfully.
 
-Second-origin browser rendering.
+Second-origin customer site:
+Customer site: http://localhost:5500
+API: http://localhost:3000
+Status: PASS — widget loaded successfully and submission succeeded.
 
-npm run seed output.
+Widget:
+Versioned widget script available.
+Customer-site widget loaded successfully from a different origin.
 
-GET /api/dashboard response.
-
-Idempotency curl transcript.
-
-Final git status.
-
-Final GitHub repository contents.
+Git:
+Working tree clean after final changes.
 
 22. Final Evidence Checklist
 
